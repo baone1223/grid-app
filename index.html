@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Bảng nhiều ô chung</title>
+
+<style>
+body{
+    margin:0;
+    background:#111827;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    color:white;
+    font-family:Arial;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns: repeat(20, 50px);
+    gap:5px;
+}
+
+.box{
+    width:50px;
+    height:50px;
+    background:#1f2937;
+    border-radius:6px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    font-size:12px;
+    cursor:text;
+    outline:none;
+    padding:3px;
+    word-break:break-word;
+}
+
+.box:focus{
+    background:#6366f1;
+}
+</style>
+
+</head>
+<body>
+
+<div class="grid" id="grid"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const grid = document.getElementById("grid");
+
+let boxes = [];
+
+// tạo 400 ô
+for(let i = 0; i < 400; i++){
+    const div = document.createElement("div");
+    div.className = "box";
+    div.contentEditable = true;
+
+    div.addEventListener("input", () => {
+        socket.emit("editCell", {
+            index: i,
+            value: div.innerText
+        });
+    });
+
+    grid.appendChild(div);
+    boxes.push(div);
+}
+
+// load dữ liệu ban đầu
+socket.on("loadData", (data) => {
+    data.forEach((text, i) => {
+        boxes[i].innerText = text;
+    });
+});
+
+// cập nhật từ người khác
+socket.on("updateCell", ({index, value}) => {
+    boxes[index].innerText = value;
+});
+</script>
+
+</body>
+</html>
